@@ -1,0 +1,11 @@
+[build]
+  command   = "pnpm --filter imex-global build"
+  publish   = "artifacts/imex-global/dist/public"
+
+# If deploying from the repo root. If deploying from inside artifacts/imex-global,
+# change publish to "dist/public" and command to "pnpm build".
+
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
