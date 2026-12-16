@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <title>IMEX HQ Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #185441; --green-light: #1e6b52; --green-pale: #e8f4ef;
+      --brown: #82430d; --lime: #b9db61;
+      --bg: #f4f6f3; --border: #e2e8e4;
+      --text: #1a2e23; --muted: #6b7d74; --danger: #c0392b; --danger-pale: #fdf0ef;
+    }
+    body { font-family: "Inter", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN */
+    #login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.5rem; background: linear-gradient(135deg, #0d3526 0%, #185441 45%, #1e6b52 100%); }
+    .login-card { background: white; border-radius: 2rem; padding: 3rem 2.5rem; width: 100%; max-width: 420px; box-shadow: 0 32px 80px rgba(0,0,0,0.35); position: relative; overflow: hidden; }
+    .login-card::before { content: ""; position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; background: var(--lime); border-radius: 50%; opacity: 0.08; }
+    .login-logo { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; }
+    .login-logo-mark { width: 48px; height: 48px; background: var(--green); border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+    .login-logo-text { font-family: "Space Grotesk", sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--green); }
+    .login-logo-text span { color: var(--brown); }
+    .login-title { font-family: "Space Grotesk", sans-serif; font-size: 1.75rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; }
+    .login-subtitle { font-size: 0.875rem; color: var(--muted); margin-bottom: 2rem; }
+    .login-label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text); margin-bottom: 0.6rem; }
+    .login-input-wrap { position: relative; margin-bottom: 1.5rem; }
+    .login-input { width: 100%; padding: 0.9rem 3rem 0.9rem 1.1rem; border: 2px solid var(--border); border-radius: 0.875rem; font-size: 1rem; font-family: "Inter", sans-serif; color: var(--text); background: #f9fbf9; outline: none; transition: border-color 0.2s, box-shadow 0.2s; letter-spacing: 0.05em; }
+    .login-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(24,84,65,0.12); background: white; }
+    .login-input.error { border-color: var(--danger); }
+    .toggle-eye { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--muted); padding: 0; display: flex; }
+    .login-error { background: var(--danger-pale); border: 1px solid #e8b4b0; border-radius: 0.75rem; padding: 0.75rem 1rem; font-size: 0.8rem; color: var(--danger); margin-bottom: 1.25rem; display: none; align-items: center; gap: 0.5rem; }
+    .login-error.show { display: flex; }
+    .login-btn { width: 100%; padding: 0.95rem; background: var(--green); color: white; border: none; border-radius: 0.875rem; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: "Space Grotesk", sans-serif; transition: background 0.2s, transform 0.15s, box-shadow 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .login-btn:hover { background: var(--green-light); box-shadow: 0 8px 24px rgba(24,84,65,0.3); transform: translateY(-1px); }
+    .login-badge { margin-top: 2rem; background: var(--green-pale); border-radius: 0.75rem; padding: 0.75rem 1rem; font-size: 0.78rem; color: var(--green); display: flex; align-items: center; gap: 0.5rem; }
+
+    /* DASHBOARD */
+    #dashboard { display: none; }
+    .dash-header { background: var(--green); color: white; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+    .dash-logo { font-family: "Space Grotesk", sans-serif; font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 0.6rem; }
+    .dash-logo span { color: var(--lime); }
+    .dash-logo-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; font-size: 0.65rem; letter-spacing: 0.08em; padding: 2px 8px; font-weight: 600; }
+    .dash-header-right { display: flex; align-items: center; gap: 1rem; }
+    .dash-time { font-size: 0.8rem; opacity: 0.7; }
+    .dash-logout { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: white; padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.8rem; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 0.4rem; }
+    .dash-logout:hover { background: rgba(255,255,255,0.22); }
+    .dash-body { max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+    /* STATS */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: white; border-radius: 1.2rem; padding: 1.4rem 1.6rem; border: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; transition: box-shadow 0.2s, transform 0.2s; }
+    .stat-card:hover { box-shadow: 0 6px 20px rgba(24,84,65,0.1); transform: translateY(-2px); }
+    .stat-icon { width: 48px; height: 48px; border-radius: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .stat-icon.green { background: var(--green-pale); color: var(--green); }
+    .stat-icon.brown { background: #f7efe8; color: var(--brown); }
+    .stat-icon.lime { background: #f2f9e5; color: #6a9b2a; }
+    .stat-icon.blue { background: #e8f0fe; color: #2b5fcc; }
+    .stat-num { font-family: "Space Grotesk", sans-serif; font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; font-weight: 500; }
+
+    /* SETUP BANNER */
+    .setup-banner { background: linear-gradient(135deg, #82430d 0%, #a0540e 100%); border-radius: 1.25rem; padding: 1.5rem 2rem; color: white; margin-bottom: 2rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+    .setup-banner h3 { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 0.4rem; }
+    .setup-banner p { font-size: 0.85rem; opacity: 0.88; line-height: 1.6; }
+    .setup-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.1rem; }
+    .setup-input { flex: 1; min-width: 220px; padding: 0.65rem 1rem; border-radius: 0.75rem; border: 1.5px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); color: white; font-size: 0.85rem; font-family: "Inter", sans-serif; outline: none; }
+    .setup-input::placeholder { color: rgba(255,255,255,0.6); }
+    .setup-input:focus { border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.18); }
+    .setup-btn { padding: 0.65rem 1.4rem; background: white; color: var(--brown); border: none; border-radius: 0.75rem; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+    .setup-dismiss { background: none; border: none; color: white; cursor: pointer; opacity: 0.7; font-size: 1.2rem; align-self: flex-start; }
+
+    /* TABS */
+    .tabs-wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .tabs { display: flex; gap: 0.25rem; background: white; border: 1px solid var(--border); border-radius: 1rem; padding: 0.3rem; }
+    .tab-btn { padding: 0.55rem 1.3rem; border-radius: 0.75rem; border: none; background: transparent; color: var(--muted); font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+    .tab-btn.active { background: var(--green); color: white; }
+    .tab-btn:not(.active):hover { background: var(--green-pale); color: var(--green); }
+    .tab-count { background: var(--lime); color: var(--green); border-radius: 999px; font-size: 0.7rem; font-weight: 800; padding: 1px 7px; min-width: 22px; text-align: center; }
+    .tab-btn.active .tab-count { background: rgba(255,255,255,0.25); color: white; }
+
+    /* TOOLBAR */
+    .toolbar { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
+    .search-box { flex: 1; min-width: 220px; position: relative; }
+    .search-box svg { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .search-input { width: 100%; padding: 0.65rem 1rem 0.65rem 2.5rem; border: 1.5px solid var(--border); border-radius: 0.75rem; font-size: 0.875rem; font-family: "Inter", sans-serif; background: white; outline: none; color: var(--text); transition: border-color 0.2s; }
+    .search-input:focus { border-color: var(--green); }
+    .filter-select { padding: 0.65rem 1rem; border: 1.5px solid var(--border); border-radius: 0.75rem; font-size: 0.875rem; font-family: "Inter", sans-serif; background: white; color: var(--text); cursor: pointer; outline: none; }
+    .action-btn { padding: 0.65rem 1.2rem; border-radius: 0.75rem; border: 1.5px solid var(--border); background: white; color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s; white-space: nowrap; }
+    .action-btn:hover { border-color: var(--green); color: var(--green); }
+    .action-btn.primary { background: var(--green); color: white; border-color: var(--green); }
+    .action-btn.primary:hover { background: var(--green-light); }
+
+    /* TABLE */
+    .table-wrap { background: white; border-radius: 1.5rem; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    thead tr { background: #f8faf8; border-bottom: 2px solid var(--border); }
+    thead th { padding: 0.9rem 1.2rem; text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; color: var(--muted); white-space: nowrap; cursor: pointer; user-select: none; }
+    thead th:hover { color: var(--green); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f9fbf9; }
+    td { padding: 0.9rem 1.2rem; vertical-align: middle; }
+    .td-name { font-weight: 600; color: var(--text); }
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .badge-green { background: var(--green-pale); color: var(--green); }
+    .badge-brown { background: #f7efe8; color: var(--brown); }
+    .badge-lime { background: #f2f9e5; color: #4a7d1a; }
+    .row-actions { display: flex; gap: 0.4rem; }
+    .row-btn { padding: 0.3rem 0.75rem; border-radius: 0.5rem; border: 1.5px solid var(--border); background: white; font-size: 0.75rem; font-weight: 600; cursor: pointer; color: var(--muted); transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; }
+    .row-btn:hover { border-color: var(--green); color: var(--green); }
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+    .empty-state h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.4rem; }
+    .empty-state p { font-size: 0.875rem; }
+    .table-footer { display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 1.4rem; border-top: 1px solid var(--border); background: #f8faf8; font-size: 0.8rem; color: var(--muted); }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1.5rem; backdrop-filter: blur(4px); }
+    .modal-card { background: white; border-radius: 1.5rem; padding: 2rem; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; box-shadow: 0 32px 80px rgba(0,0,0,0.3); }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; }
+    .modal-title { font-family: "Space Grotesk", sans-serif; font-size: 1.35rem; font-weight: 700; color: var(--text); }
+    .modal-close { background: none; border: none; cursor: pointer; color: var(--muted); padding: 0.25rem; border-radius: 0.5rem; }
+    .modal-close:hover { background: var(--bg); }
+    .modal-field { margin-bottom: 1rem; }
+    .modal-field label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.4rem; }
+    .modal-field p { font-size: 0.9rem; color: var(--text); font-weight: 500; padding: 0.65rem 0.9rem; background: var(--bg); border-radius: 0.6rem; word-break: break-word; }
+    .modal-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 500px) { .modal-fields { grid-template-columns: 1fr; } }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--green); color: white; padding: 0.75rem 1.25rem; border-radius: 0.875rem; font-size: 0.875rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 2000; transform: translateY(80px); opacity: 0; transition: transform 0.3s, opacity 0.3s; display: flex; align-items: center; gap: 0.5rem; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* MISC */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .refresh-btn { background: none; border: 1.5px solid var(--border); border-radius: 0.75rem; padding: 0.6rem 0.9rem; cursor: pointer; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600; transition: all 0.2s; }
+    .refresh-btn:hover { color: var(--green); border-color: var(--green); }
+    .refresh-btn.spinning svg { animation: spin 0.6s linear infinite; }
+    .section-title { font-family: "Space Grotesk", sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; }
+    .section-subtitle { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.35s ease; }
+    @media (max-width: 640px) { .dash-body { padding: 1rem 1rem 3rem; } .dash-header { padding: 0 1rem; } }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-mark">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="white" stroke-width="2"/><path d="M9 14l3.5 3.5L19 10" stroke="#b9db61" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="login-logo-text">IMEX<span>HQ</span></div>
+    </div>
+    <h1 class="login-title">Restricted Access</h1>
+    <p class="login-subtitle">Authorised personnel only. Enter your admin passphrase to continue.</p>
+    <label class="login-label" for="pin-input">Admin Passphrase</label>
+    <div class="login-input-wrap">
+      <input id="pin-input" type="password" class="login-input" placeholder="Enter passphrase" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <button class="toggle-eye" onclick="toggleEye()" type="button">
+        <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <div class="login-error" id="login-error">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="login-error-msg">Incorrect passphrase. Please try again.</span>
+    </div>
+    <button class="login-btn" onclick="doLogin()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Enter Portal
+    </button>
+    <div class="login-badge">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Secure &middot; Private &middot; Not indexed by search engines
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <header class="dash-header">
+    <div class="dash-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      IMEX<span>&nbsp;HQ&nbsp;</span><span class="dash-logo-badge">ADMIN</span>
+    </div>
+    <div class="dash-header-right">
+      <span class="dash-time" id="dash-clock"></span>
+      <button class="dash-logout" onclick="doLogout()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Log Out
+      </button>
+    </div>
+  </header>
+
+  <div class="dash-body">
+
+    <!-- Setup Banner -->
+    <div class="setup-banner" id="setup-banner">
+      <div style="flex:1">
+        <h3>&#9881; Connect to Netlify Forms API</h3>
+        <p>Enter your Netlify Personal Access Token and Site ID to load live form submissions. Credentials are stored only in this browser session and never sent anywhere else.</p>
+        <div class="setup-fields">
+          <input class="setup-input" id="netlify-token" type="password" placeholder="Personal Access Token (nfp_...)" autocomplete="off" />
+          <input class="setup-input" id="netlify-site-id" type="text" placeholder="Site ID (xxxxxxxx-xxxx-...)" autocomplete="off" />
+          <button class="setup-btn" onclick="saveNetlifyConfig()">Connect &amp; Load &#8594;</button>
+        </div>
+        <p style="margin-top:0.75rem;font-size:0.75rem;opacity:0.75;">
+          <strong>Get Token:</strong> app.netlify.com &rarr; User Settings &rarr; OAuth Applications &rarr; Personal access tokens &nbsp;|&nbsp;
+          <strong>Get Site ID:</strong> app.netlify.com &rarr; Your Site &rarr; Site Settings &rarr; General &rarr; Site ID
+        </p>
+      </div>
+      <button class="setup-dismiss" onclick="dismissSetup()" title="Dismiss">&#10005;</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div><div class="stat-num" id="stat-joinus">0</div><div class="stat-label">Join Us Submissions</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon brown">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div><div class="stat-num" id="stat-contact">0</div><div class="stat-label">Contact Inquiries</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon lime">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div><div class="stat-num" id="stat-pro">0</div><div class="stat-label">IMEX PRO Applications</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total This Month</div></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-wrap">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('joinus')" id="tab-joinus">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          Join Us <span class="tab-count" id="count-joinus">0</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('contact')" id="tab-contact">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Contact <span class="tab-count" id="count-contact">0</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('pro')" id="tab-pro">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          IMEX PRO <span class="tab-count" id="count-pro">0</span>
+        </button>
+      </div>
+      <button class="refresh-btn" onclick="loadData()" id="refresh-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Refresh
+      </button>
+    </div>
+
+    <!-- Panel: Join Us -->
+    <div id="panel-joinus" class="fade-in">
+      <div class="section-title">Join Us Submissions</div>
+      <div class="section-subtitle">Farmers and business partners who submitted the Join Us form.</div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" placeholder="Search name, email, phone, location..." oninput="filterTable('joinus', this.value)" />
+        </div>
+        <select class="filter-select" onchange="filterRole(this.value)">
+          <option value="">All Roles</option>
+          <option value="farmer">Farmer</option>
+          <option value="business">Business</option>
+        </select>
+        <button class="action-btn primary" onclick="exportCSV('joinus')">&#8595; Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th onclick="sortTable('joinus','full-name')"># Name &#8597;</th>
+              <th onclick="sortTable('joinus','role')">Role &#8597;</th>
+              <th onclick="sortTable('joinus','phone')">Phone</th>
+              <th onclick="sortTable('joinus','email')">Email &#8597;</th>
+              <th>Products</th>
+              <th>Location</th>
+              <th onclick="sortTable('joinus','date')">Date &#8597;</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="tbody-joinus">
+              <tr><td colspan="8"><div class="empty-state"><h3>Loading...</h3><p>Enter your Netlify credentials above to load submissions.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span id="footer-joinus">0 submissions</span></div>
+      </div>
+    </div>
+
+    <!-- Panel: Contact -->
+    <div id="panel-contact" class="fade-in" style="display:none">
+      <div class="section-title">Contact Inquiries</div>
+      <div class="section-subtitle">General inquiries and sourcing requests submitted through the Contact page.</div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" placeholder="Search name, email, company, interest..." oninput="filterTable('contact', this.value)" />
+        </div>
+        <button class="action-btn primary" onclick="exportCSV('contact')">&#8595; Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th onclick="sortTable('contact','full-name')"># Name &#8597;</th>
+              <th onclick="sortTable('contact','company')">Company &#8597;</th>
+              <th onclick="sortTable('contact','email')">Email &#8597;</th>
+              <th onclick="sortTable('contact','phone')">Phone</th>
+              <th onclick="sortTable('contact','interest')">Interest &#8597;</th>
+              <th onclick="sortTable('contact','date')">Date &#8597;</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="tbody-contact">
+              <tr><td colspan="7"><div class="empty-state"><h3>Loading...</h3><p>Enter your Netlify credentials above to load submissions.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span id="footer-contact">0 submissions</span></div>
+      </div>
+    </div>
+
+    <!-- Panel: PRO -->
+    <div id="panel-pro" class="fade-in" style="display:none">
+      <div class="section-title">IMEX PRO Applications</div>
+      <div class="section-subtitle">Membership applications for Starter, Growth, and Enterprise tiers.</div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" placeholder="Search name, company, email, plan..." oninput="filterTable('pro', this.value)" />
+        </div>
+        <select class="filter-select" onchange="filterPlan(this.value)">
+          <option value="">All Plans</option>
+          <option value="Starter">Starter</option>
+          <option value="Growth">Growth</option>
+          <option value="Enterprise">Enterprise</option>
+        </select>
+        <button class="action-btn primary" onclick="exportCSV('pro')">&#8595; Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th onclick="sortTable('pro','full-name')"># Name &#8597;</th>
+              <th onclick="sortTable('pro','company-name')">Company &#8597;</th>
+              <th onclick="sortTable('pro','plan')">Plan &#8597;</th>
+              <th onclick="sortTable('pro','email')">Email &#8597;</th>
+              <th onclick="sortTable('pro','phone')">Phone</th>
+              <th>Commodity</th>
+              <th onclick="sortTable('pro','date')">Date &#8597;</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="tbody-pro">
+              <tr><td colspan="8"><div class="empty-state"><h3>Loading...</h3><p>Enter your Netlify credentials above to load submissions.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span id="footer-pro">0 applications</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="detail-modal" style="display:none" onclick="closeModal(event)">
+  <div class="modal-card" id="modal-content"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── CONFIG ── */
+const CORRECT_HASH = 'a82cd57f830e058b9d62236c7b9fc32817653278f46677a7f310ff0b8368738c';
+const SESSION_KEY  = 'imex_hq_authed';
+const CONFIG_KEY   = 'imex_hq_config';
+
+let store    = { joinus:[], contact:[], pro:[] };
+let filtered = { joinus:[], contact:[], pro:[] };
+let sorts    = { joinus:{col:'date',asc:false}, contact:{col:'date',asc:false}, pro:{col:'date',asc:false} };
+let roleFilter='', planFilter='';
+
+/* ── SHA-256 ── */
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ── LOGIN ── */
+function toggleEye() {
+  const i=document.getElementById('pin-input');
+  i.type = i.type==='password'?'text':'password';
+}
+
+async function doLogin() {
+  const val = document.getElementById('pin-input').value;
+  if (!val) { showErr('Please enter the passphrase.'); return; }
+  if (await sha256(val) === CORRECT_HASH) {
+    sessionStorage.setItem(SESSION_KEY,'1');
+    showDashboard();
+  } else {
+    showErr('Incorrect passphrase. Please try again.');
+    const inp=document.getElementById('pin-input');
+    inp.classList.add('error');
+    setTimeout(()=>inp.classList.remove('error'),800);
+  }
+}
+
+function showErr(msg) {
+  document.getElementById('login-error-msg').textContent=msg;
+  document.getElementById('login-error').classList.add('show');
+}
+
+document.getElementById('pin-input').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+function doLogout() { sessionStorage.removeItem(SESSION_KEY); location.reload(); }
+
+/* ── DASHBOARD INIT ── */
+function showDashboard() {
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  const el=document.getElementById('dash-clock');
+  const tick=()=>el.textContent=new Date().toLocaleString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  tick(); setInterval(tick,60000);
+  const cfg=sessionStorage.getItem(CONFIG_KEY);
+  if (cfg) {
+    const{token,siteId}=JSON.parse(cfg);
+    if(token) document.getElementById('netlify-token').value=token;
+    if(siteId) document.getElementById('netlify-site-id').value=siteId;
+  }
+  loadData();
+}
+
+function saveNetlifyConfig() {
+  const token=document.getElementById('netlify-token').value.trim();
+  const siteId=document.getElementById('netlify-site-id').value.trim();
+  if(!token||!siteId){ showToast('Enter both Access Token and Site ID.',true); return; }
+  sessionStorage.setItem(CONFIG_KEY,JSON.stringify({token,siteId}));
+  dismissSetup(); loadData();
+}
+
+function dismissSetup() { const b=document.getElementById('setup-banner'); if(b) b.style.display='none'; }
+function getConfig() { const c=sessionStorage.getItem(CONFIG_KEY); return c?JSON.parse(c):null; }
+
+/* ── NETLIFY API ── */
+async function loadData() {
+  const cfg=getConfig();
+  const btn=document.getElementById('refresh-btn');
+  btn.classList.add('spinning');
+  if (!cfg) {
+    btn.classList.remove('spinning');
+    setEmpty('joinus','Setup Required','Enter Netlify credentials in the banner above.');
+    setEmpty('contact','Setup Required','Enter Netlify credentials in the banner above.');
+    setEmpty('pro','Setup Required','Enter Netlify credentials in the banner above.');
+    updateStats(); return;
+  }
+  const {token,siteId}=cfg;
+  const H={'Authorization':'Bearer '+token};
+  try {
+    const fr=await fetch('https://api.netlify.com/api/v1/sites/'+siteId+'/forms',{headers:H});
+    if(!fr.ok) throw new Error('Auth failed ('+fr.status+'). Check your token and Site ID.');
+    const forms=await fr.json();
+    const find=name=>forms.find(f=>f.name===name);
+    const getSubs=async form=>{ if(!form) return []; const r=await fetch('https://api.netlify.com/api/v1/forms/'+form.id+'/submissions?per_page=5000',{headers:H}); return r.ok?r.json():[]; };
+    const [j,c,p]=await Promise.all([getSubs(find('join-us')),getSubs(find('contact-inquiry')),getSubs(find('membership-application'))]);
+    const map=arr=>(arr||[]).map(s=>({id:s.id,date:s.created_at,...s.data}));
+    store.joinus=map(j); store.contact=map(c); store.pro=map(p);
+    filtered.joinus=[...store.joinus]; filtered.contact=[...store.contact]; filtered.pro=[...store.pro];
+    updateStats(); renderAll();
+    showToast('Submissions loaded!');
+    dismissSetup();
+  } catch(err) {
+    showToast('Error: '+err.message,true);
+    setEmpty('joinus','Connection Error',err.message);
+    setEmpty('contact','Connection Error',err.message);
+    setEmpty('pro','Connection Error',err.message);
+  } finally { btn.classList.remove('spinning'); }
+}
+
+/* ── STATS ── */
+function updateStats() {
+  document.getElementById('stat-joinus').textContent=store.joinus.length;
+  document.getElementById('stat-contact').textContent=store.contact.length;
+  document.getElementById('stat-pro').textContent=store.pro.length;
+  const now=new Date();
+  const tm=r=>{const d=new Date(r.date||0);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();};
+  document.getElementById('stat-total').textContent=[...store.joinus,...store.contact,...store.pro].filter(tm).length;
+  document.getElementById('count-joinus').textContent=filtered.joinus.length;
+  document.getElementById('count-contact').textContent=filtered.contact.length;
+  document.getElementById('count-pro').textContent=filtered.pro.length;
+}
+
+/* ── TABS ── */
+function switchTab(tab) {
+  ['joinus','contact','pro'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+    document.getElementById('panel-'+t).style.display=t===tab?'block':'none';
+  });
+}
+
+/* ── RENDER ── */
+function renderAll() { renderJoinUs(); renderContact(); renderPro(); }
+
+function renderJoinUs() {
+  const rows=filtered.joinus;
+  document.getElementById('count-joinus').textContent=rows.length;
+  const el=document.getElementById('tbody-joinus');
+  if(!rows.length){ setEmpty('joinus','No submissions yet','Join Us submissions will appear here.'); return; }
+  el.innerHTML=rows.map((r,i)=>`<tr>
+    <td><div class="td-name">${i+1}. ${x(r['full-name']||r.name||'—')}</div></td>
+    <td><span class="badge ${r.role==='farmer'?'badge-green':'badge-brown'}">${cap(r.role||'—')}</span></td>
+    <td><a href="tel:${x(r.phone||'')}" style="color:var(--green);text-decoration:none;font-weight:500">${x(r.phone||'—')}</a></td>
+    <td><a href="mailto:${x(r.email||'')}" style="color:var(--green);text-decoration:none">${x(r.email||'—')}</a></td>
+    <td style="max-width:140px;white-space:normal;font-size:0.8rem;color:var(--muted)">${x(r.products||'—')}</td>
+    <td style="font-size:0.82rem">${[r.village,r.district,r.pincode].filter(Boolean).map(x).join(', ')||'—'}</td>
+    <td style="font-size:0.78rem;color:var(--muted);white-space:nowrap">${fmt(r.date)}</td>
+    <td><div class="row-actions"><button class="row-btn" onclick="detail(${i},'joinus')">View</button><a href="mailto:${x(r.email||'')}" class="row-btn">Email</a></div></td>
+  </tr>`).join('');
+  document.getElementById('footer-joinus').textContent=rows.length+' submission'+(rows.length!==1?'s':'');
+}
+
+function renderContact() {
+  const rows=filtered.contact;
+  document.getElementById('count-contact').textContent=rows.length;
+  const el=document.getElementById('tbody-contact');
+  if(!rows.length){ setEmpty('contact','No inquiries yet','Contact form submissions will appear here.'); return; }
+  el.innerHTML=rows.map((r,i)=>`<tr>
+    <td><div class="td-name">${i+1}. ${x(r['full-name']||r.name||'—')}</div></td>
+    <td style="font-size:0.85rem">${x(r.company||'—')}</td>
+    <td><a href="mailto:${x(r.email||'')}" style="color:var(--green);text-decoration:none">${x(r.email||'—')}</a></td>
+    <td><a href="tel:${x(r.phone||'')}" style="color:var(--green);text-decoration:none;font-weight:500">${x(r.phone||'—')}</a></td>
+    <td><span class="badge badge-green">${x(r.interest||'—')}</span></td>
+    <td style="font-size:0.78rem;color:var(--muted);white-space:nowrap">${fmt(r.date)}</td>
+    <td><div class="row-actions"><button class="row-btn" onclick="detail(${i},'contact')">View</button><a href="mailto:${x(r.email||'')}" class="row-btn">Email</a></div></td>
+  </tr>`).join('');
+  document.getElementById('footer-contact').textContent=rows.length+' submission'+(rows.length!==1?'s':'');
+}
+
+function renderPro() {
+  const rows=filtered.pro;
+  document.getElementById('count-pro').textContent=rows.length;
+  const el=document.getElementById('tbody-pro');
+  if(!rows.length){ setEmpty('pro','No applications yet','IMEX PRO applications will appear here.'); return; }
+  const pb={Starter:'badge-green',Growth:'badge-lime',Enterprise:'badge-brown'};
+  el.innerHTML=rows.map((r,i)=>`<tr>
+    <td><div class="td-name">${i+1}. ${x(r['full-name']||r.name||'—')}</div></td>
+    <td style="font-weight:500">${x(r['company-name']||r.company||'—')}</td>
+    <td><span class="badge ${pb[r.plan]||'badge-green'}">${x(r.plan||'—')}</span></td>
+    <td><a href="mailto:${x(r.email||'')}" style="color:var(--green);text-decoration:none">${x(r.email||'—')}</a></td>
+    <td><a href="tel:${x(r.phone||'')}" style="color:var(--green);text-decoration:none;font-weight:500">${x(r.phone||'—')}</a></td>
+    <td style="font-size:0.8rem;color:var(--muted)">${x(r.commodity||'—')}</td>
+    <td style="font-size:0.78rem;color:var(--muted);white-space:nowrap">${fmt(r.date)}</td>
+    <td><div class="row-actions"><button class="row-btn" onclick="detail(${i},'pro')">View</button><a href="mailto:${x(r.email||'')}" class="row-btn">Email</a></div></td>
+  </tr>`).join('');
+  document.getElementById('footer-pro').textContent=rows.length+' application'+(rows.length!==1?'s':'');
+}
+
+/* ── FILTER / SORT ── */
+function filterTable(tab,q) {
+  const qL=q.toLowerCase();
+  filtered[tab]=store[tab].filter(r=>Object.values(r).some(v=>String(v||'').toLowerCase().includes(qL)));
+  if(tab==='joinus'&&roleFilter) filtered[tab]=filtered[tab].filter(r=>r.role===roleFilter);
+  if(tab==='pro'&&planFilter) filtered[tab]=filtered[tab].filter(r=>r.plan===planFilter);
+  renderByTab(tab);
+}
+
+function filterRole(v) { roleFilter=v; filtered.joinus=store.joinus.filter(r=>!v||r.role===v); renderJoinUs(); updateStats(); }
+function filterPlan(v) { planFilter=v; filtered.pro=store.pro.filter(r=>!v||r.plan===v); renderPro(); updateStats(); }
+
+function sortTable(tab,col) {
+  const s=sorts[tab]; s.asc=s.col===col?!s.asc:true; s.col=col;
+  filtered[tab].sort((a,b)=>s.asc?String(a[col]||'').localeCompare(String(b[col]||'')):String(b[col]||'').localeCompare(String(a[col]||'')));
+  renderByTab(tab);
+}
+
+function renderByTab(tab) { if(tab==='joinus') renderJoinUs(); else if(tab==='contact') renderContact(); else renderPro(); updateStats(); }
+
+function setEmpty(tab,title,sub) {
+  const cols=tab==='contact'?7:8;
+  document.getElementById('tbody-'+tab).innerHTML='<tr><td colspan="'+cols+'"><div class="empty-state"><h3>'+x(title)+'</h3><p>'+x(sub)+'</p></div></td></tr>';
+  document.getElementById('footer-'+tab).textContent='0 entries';
+}
+
+/* ── DETAIL MODAL ── */
+function detail(idx,tab) {
+  const r=filtered[tab][idx];
+  if(!r) return;
+  const L={'full-name':'Full Name','name':'Full Name','role':'Role','phone':'Phone','email':'Email','products':'Products','village':'Village','district':'District','pincode':'Pincode','company':'Company','company-name':'Company','interest':'Interest','message':'Message','plan':'Plan','commodity':'Commodity','date':'Submitted','id':'ID'};
+  const flds=Object.entries(r).filter(([k])=>k!=='id');
+  document.getElementById('modal-content').innerHTML=
+    '<div class="modal-header"><div><div class="modal-title">'+x(r['full-name']||r.name||'Details')+'</div><div style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem">'+fmt(r.date)+'</div></div><button class="modal-close" onclick="closeMod()"><svg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><line x1=\'18\' y1=\'6\' x2=\'6\' y2=\'18\'/><line x1=\'6\' y1=\'6\' x2=\'18\' y2=\'18\'/></svg></button></div>'+
+    '<div class="modal-fields">'+flds.map(([k,v])=>'<div class="modal-field" style="'+(k==='message'?'grid-column:1/-1':'')+'"><label>'+(L[k]||cap(k))+'</label><p>'+x(v||'—')+'</p></div>').join('')+'</div>'+
+    (r.email?'<div style="margin-top:1.25rem;display:flex;gap:0.75rem"><a href="mailto:'+x(r.email)+'" style="flex:1;display:flex;align-items:center;justify-content:center;padding:0.75rem;background:var(--green);color:white;border-radius:0.875rem;text-decoration:none;font-weight:700;font-size:0.875rem">Send Email</a>'+(r.phone?'<a href="tel:'+x(r.phone)+'" style="flex:1;display:flex;align-items:center;justify-content:center;padding:0.75rem;background:var(--brown);color:white;border-radius:0.875rem;text-decoration:none;font-weight:700;font-size:0.875rem">Call</a>':'')+'</div>':'');
+  document.getElementById('detail-modal').style.display='flex';
+}
+
+function closeModal(e) { if(e.target===document.getElementById('detail-modal')) closeMod(); }
+function closeMod() { document.getElementById('detail-modal').style.display='none'; }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeMod(); });
+
+/* ── CSV EXPORT ── */
+function exportCSV(tab) {
+  const rows=filtered[tab];
+  if(!rows.length){ showToast('No data to export.',true); return; }
+  const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+  const csv=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]||'').replace(/"/g,'""')+'"').join(','))].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='imex-'+tab+'-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click(); showToast('CSV exported!');
+}
+
+/* ── TOAST ── */
+let TT;
+function showToast(msg,err=false) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.style.background=err?'var(--danger)':'var(--green)';
+  t.classList.add('show'); clearTimeout(TT); TT=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* ── UTILS ── */
+function x(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+function fmt(d){if(!d)return '—';try{return new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(_){return d;}}
+
+/* ── AUTO-LOGIN if session active ── */
+if(sessionStorage.getItem(SESSION_KEY)==='1') showDashboard();
+</script>
+</body>
+</html>
